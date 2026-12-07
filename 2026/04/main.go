@@ -50,6 +50,7 @@ func main() {
 	defer f.Close()
 
 	total := 0
+	var giant strings.Builder
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
@@ -57,11 +58,13 @@ func main() {
 			continue
 		}
 		total += minPeriod(line)
+		giant.WriteString(line)
 	}
 	if err := scanner.Err(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 
-	fmt.Println("Total instructions:", total)
+	fmt.Println("Part 1 (per-line total):", total)
+	fmt.Println("Part 2 (single barcode):", minPeriod(giant.String()))
 }

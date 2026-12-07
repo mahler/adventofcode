@@ -26,27 +26,27 @@ recall that they used to have a lot of apparatuses and gizmos and contraptions.
 Maybe there's a faster way to find what they're looking for: identify the three most common IDs in the list. For example:
 
 
-> 57
-> 57
-> 55
-> 57
-> 76
-> 78
-> 57
-> 45
-> 43
-> 78
-> 43
-> 76
-> 43
-> 78
-> 57
-> 45
-> 57
-> 76
-> 43
-> 43
-> 76
+> 57  
+> 57  
+> 55  
+> 57  
+> 76  
+> 78  
+> 57  
+> 45  
+> 43  
+> 78  
+> 43  
+> 76  
+> 43  
+> 78  
+> 57  
+> 45  
+> 57  
+> 76  
+> 43  
+> 43  
+> 76  
 >
 
 In this list, the three most common IDs are 76, 57, and 43. Surely, these are the IDs for the gizmos, contraptions, and apparatuses! (Multiplying these IDs together gives 186276.)

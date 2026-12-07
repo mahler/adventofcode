@@ -1,58 +1,45 @@
-# Day 5: Rhythmic Factory
-You exit the mountain pass and turn the corner to arrive at some kind of large manufacturing facility. Although the 
-facility produces a vast assortment of useful components, what you're here for today is multiple large tanks of magic smoke.
+# Day 6: Obscured Airfield
+Visibility from the storms is so bad that you don't even notice the towering control 
+tower until you're almost right next to it. Although there haven't been any planes in 
+or out recently, an entire delivery of pixie dust is still here from one of the last planes 
+that made it in. Since it's not a very safe substance to handle, the Elves shoo you away 
+while they transfer it to the train.
 
-The Elves don't need any help loading the magic smoke onto the train, so you spend a few minutes exploring the interesting 
-machines in the facility. In one room, a group of Elves is struggling to operate what appears to be a normal microwave.
+Because no planes are flying, the airfield staff are taking this opportunity to 
+install a completely new airfield lighting system. The lighting system is a large, 
+square grid of lights; each light is connected to the orthogonally (not diagonally) 
+adjacent lights by wires.
 
-As you approach, you discover that the Elves are just trying to figure out how to input the appropriate cook time for their 
-lunch. Once you're close enough to read the button labels, you immediately realize the problem: this isn't actually a normal 
-microwave at all. It's a fancy microwave.
+There's just one problem: the lighting system is currently all tangled up, and the 
+Elves are having trouble untangling it. Fortunately, it comes with an instruction 
+manual (your puzzle input) which describes which lights are connected to which other 
+lights.
 
-Fancy microwaves are similar to normal microwaves. They have a screen which can display digits, and they have buttons that 
-let you input the cook time. However, one important difference is that fancy microwaves have unusual buttons (for optimized 
-product experience ergonomics, apparently).
+For example, suppose you had the following instruction manual:
 
-The screen initially displays the value 0. The available buttons (your puzzle input) might be any of the following, where A and B are placeholders for numbers:
+>. 7-8. 
+>. 6-9,8. 
+>. 1-4,6. 
+>. 5-7,6,2. 
+>. 9-2,4. 
+>. 3-1. 
+>. 8-3. 
 
-> [A]: When pressed, appends A to the displayed value. (If the displayed value was 0, it is replaced with A instead.) So, if the screen currently shows 0, pushing [3] once would change the value to 3, and pushing it a second time would change the value to 33.  
-> [*A]: When pressed, multiplies the displayed value by A. If the screen currently shows 0, pushing [*11] once would leave the value as 0; if the screen currently shows 123, pushing [*11] would change the value to 1353.  
-> [/A]: When pressed, divides the displayed value by A, rounded down. If the screen currently shows 118, pushing [/7] would change the value to 16; pushing [/7] again would change the value to 2.  
-> [A->B]: When pressed, replaces all instances of A in the displayed value with B. If the screen currently shows 101, pushing [1->8] would change the value to 808. If the screen currently shows 0, pushing [0->8] would change the value to 8.  
-> [oct]: When pressed, replaces the displayed value with the digits of its octal representation. If the screen currently shows 123, pushing [oct] would change the value to 173; pushing [oct] a second time would change the value to 255.  
-> [bksp]: When pressed, removes the rightmost digit of the displayed value. (If the displayed value only had one digit, the value becomes 0 instead.) If the screen currently shows 26, pushing [bksp] would change the value to 2; pushing [bksp] a second time would change the value to 0, and pushing [bksp] again would leave the value as 0.  
+Each line of text contains the ID of a light, a dash, and then a comma-separated list of 
+other light IDs that the first light is connected to. So, the line 7-8 means "light 7 is 
+connected to light 8", while the line 5-7,6,2 means "light 5 is connected to light 7, 
+light 6, and light 2" (but says nothing about whether lights 7, 6, or 2 are connected with 
+each other). Connections aren't directional; 1-2 means the same thing as 2-1.
 
-Rather than call you every time they want to cook something in the microwave, the Elves would like to know every number that they can reach with at most three button presses (starting from the screen displaying 0).
+Visually, the above example unfolds into the following shape:
 
-For example, suppose the fancy microwave had these buttons:
+> 4--9--2
+> |  |  |
+> 1--6--5
+> |  |  |
+> 3--8--7
 
-> [9] [*9] [/2] [1->9] [oct] [bksp]
+To begin, the Elves would like to know the ID of the light which is exactly in the middle of 
+the grid. In the above example, the ID of the light in the middle of the grid is 6.
 
-Starting from 0, you could obtain the following numbers with at most three button presses (where each number is followed by an example method to obtain it):
-
-> 0: (no buttons pushed)  
-> 1: [9][oct][bksp]  
-> 2: [9][/2][/2]  
-> 4: [9][/2]  
-> 5: [9][oct][/2]  
-> 8: [9][*9][bksp]  
-> 9: [9]  
-> 11: [9][oct]  
-> 13: [9][oct][oct]  
-> 36: [9][/2][*9]  
-> 40: [9][*9][/2]  
-> 49: [9][9][/2]  
-> 81: [9][*9]  
-> 89: [9][*9][1->9]  
-> 99: [9][9]  
-> 119: [9][oct][9]  
-> 121: [9][*9][oct]  
-> 143: [9][9][oct]  
-> 729: [9][*9][*9]  
-> 819: [9][*9][9]  
-> 891: [9][9][*9]  
-> 999: [9][9][9]  
-
-The sum of all of these numbers (counting each distinct number only once) is 4268.
-
-Considering just the buttons on the Elves' fancy microwave, **what is the sum of every number reachable in at most three button presses?**
+Analyze the wire connections described in the instruction manual. **What is the ID of the light which is exactly in the middle of the grid?**

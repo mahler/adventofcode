@@ -9,16 +9,12 @@ import (
 	"strings"
 )
 
-func main() {
-	path := "input.txt"
-	if len(os.Args) > 1 {
-		path = os.Args[1]
-	}
+type entry struct{ id, count int }
 
+func readCounts(path string) (map[int]int, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error opening file:", err)
-		os.Exit(1)
+		return nil, err
 	}
 	defer f.Close()
 
@@ -31,42 +27,63 @@ func main() {
 		}
 		id, err := strconv.Atoi(line)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "invalid ID:", line)
-			os.Exit(1)
+			return nil, fmt.Errorf("invalid ID %q", line)
 		}
 		counts[id]++
 	}
-	if err := scanner.Err(); err != nil {
-		fmt.Fprintln(os.Stderr, "error reading file:", err)
-		os.Exit(1)
-	}
+	return counts, scanner.Err()
+}
 
-	type entry struct{ id, count int }
-	entries := make([]entry, 0, len(counts))
-	for id, c := range counts {
-		entries = append(entries, entry{id, c})
-	}
-	sort.Slice(entries, func(i, j int) bool {
-		if entries[i].count != entries[j].count {
-			return entries[i].count > entries[j].count
+// solve sorts entries by count (descending if mostCommon, else ascending),
+// takes the first three, and returns their product.
+func solve(entries []entry, mostCommon bool) int {
+	sorted := make([]entry, len(entries))
+	copy(sorted, entries)
+	sort.Slice(sorted, func(i, j int) bool {
+		if sorted[i].count != sorted[j].count {
+			if mostCommon {
+				return sorted[i].count > sorted[j].count
+			}
+			return sorted[i].count < sorted[j].count
 		}
-		return entries[i].id < entries[j].id
+		return sorted[i].id < sorted[j].id
 	})
 
-	if len(entries) < 3 {
-		fmt.Fprintln(os.Stderr, "fewer than three distinct IDs")
-		os.Exit(1)
-	}
-
-	// Warn if the third place is tied with the fourth (ambiguous)
-	if len(entries) > 3 && entries[2].count == entries[3].count {
+	if len(sorted) > 3 && sorted[2].count == sorted[3].count {
 		fmt.Fprintln(os.Stderr, "warning: tie for third place")
 	}
 
 	product := 1
-	for _, e := range entries[:3] {
-		fmt.Printf("ID %d appears %d times\n", e.id, e.count)
+	for _, e := range sorted[:3] {
+		fmt.Printf("  ID %d appears %d times\n", e.id, e.count)
 		product *= e.id
 	}
-	fmt.Println("Product:", product)
+	return product
+}
+
+func main() {
+	path := "input.txt"
+	if len(os.Args) > 1 {
+		path = os.Args[1]
+	}
+
+	counts, err := readCounts(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+	if len(counts) < 3 {
+		fmt.Fprintln(os.Stderr, "fewer than three distinct IDs")
+		os.Exit(1)
+	}
+
+	entries := make([]entry, 0, len(counts))
+	for id, c := range counts {
+		entries = append(entries, entry{id, c})
+	}
+
+	fmt.Println("Part 1 (three most common):")
+	fmt.Println("  Product:", solve(entries, true))
+	fmt.Println("Part 2 (three least common):")
+	fmt.Println("  Product:", solve(entries, false))
 }

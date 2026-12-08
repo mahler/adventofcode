@@ -98,15 +98,56 @@ func main() {
 	dB := bfs(adj, b)
 	dC := bfs(adj, c)
 
-	// The middle light is equidistant from A, B and C: distance (N-1)
-	// where the corner-to-corner distance is 2(N-1).
+	// Part 1: the middle light is equidistant from A, B and C.
 	half := dA[b] / 2
 	for n := range adj {
 		if dA[n] == half && dB[n] == half && dC[n] == half {
-			fmt.Println(n)
+			fmt.Println("Part 1:", n)
+			break
+		}
+	}
+
+	// Part 2: embed the grid with A at (0,0), B at (N-1,N-1), C at (0,N-1).
+	// dA = r+c and dC = r+(N-1-c), so r and c follow directly.
+	type pt struct{ x, y int }
+	pos := map[string]pt{}
+	for n := range adj {
+		pos[n] = pt{(dA[n] + dC[n] - half) / 2, (dA[n] - dC[n] + half) / 2}
+	}
+
+	targets := map[string]pt{
+		"1": {47, 30},
+		"2": {29, 59},
+		"3": {56, 35},
+	}
+	query := "2026"
+
+	// The 8 rotations/reflections as 2x2 matrices {a, b, c, d}.
+	mats := [][4]int{
+		{1, 0, 0, 1}, {-1, 0, 0, 1}, {1, 0, 0, -1}, {-1, 0, 0, -1},
+		{0, 1, 1, 0}, {0, -1, 1, 0}, {0, 1, -1, 0}, {0, -1, -1, 0},
+	}
+	for _, m := range mats {
+		apply := func(p pt) pt { return pt{m[0]*p.x + m[1]*p.y, m[2]*p.x + m[3]*p.y} }
+		p1 := apply(pos["1"])
+		t := pt{targets["1"].x - p1.x, targets["1"].y - p1.y}
+		place := func(id string) pt {
+			p := apply(pos[id])
+			return pt{p.x + t.x, p.y + t.y}
+		}
+		ok := true
+		for id, want := range targets {
+			if place(id) != want {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			r := place(query)
+			fmt.Printf("Part 2: %d,%d\n", r.x, r.y)
 			return
 		}
 	}
-	fmt.Fprintln(os.Stderr, "no middle light found")
+	fmt.Fprintln(os.Stderr, "no orientation matches the given coordinates")
 	os.Exit(1)
 }

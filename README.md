@@ -14,6 +14,8 @@ I am using the AoC to learn and practice Go development.
 * [2022](2022/)
 * [2023](2023/)
 * [2024](2024/)
+* [2025](2025/)
+* [2026](2026/)
 
 ## Support tools used to develop these solutions
 

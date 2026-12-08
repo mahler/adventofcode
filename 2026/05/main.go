@@ -8,7 +8,13 @@ import (
 	"strings"
 )
 
-type button func(v int64) int64
+// A button returns the new value and false if the press is invalid.
+type button func(v int64) (int64, bool)
+
+func atoi(s string) (int64, bool) {
+	n, err := strconv.ParseInt(s, 10, 64)
+	return n, err == nil
+}
 
 func parseButtons(s string) []button {
 	re := regexp.MustCompile(`\[([^\]]+)\]`)
@@ -17,52 +23,81 @@ func parseButtons(s string) []button {
 		tok := strings.TrimSpace(m[1])
 		switch {
 		case tok == "oct":
-			btns = append(btns, func(v int64) int64 {
-				n, _ := strconv.ParseInt(strconv.FormatInt(v, 8), 10, 64)
-				return n
+			btns = append(btns, func(v int64) (int64, bool) {
+				return atoi(strconv.FormatInt(v, 8))
 			})
 		case tok == "bksp":
-			btns = append(btns, func(v int64) int64 {
+			btns = append(btns, func(v int64) (int64, bool) {
 				str := strconv.FormatInt(v, 10)
 				str = str[:len(str)-1]
 				if str == "" {
-					return 0
+					return 0, true
 				}
-				n, _ := strconv.ParseInt(str, 10, 64)
-				return n
+				return atoi(str)
 			})
 		case strings.Contains(tok, "->"):
 			parts := strings.SplitN(tok, "->", 2)
 			a, b := parts[0], parts[1]
-			btns = append(btns, func(v int64) int64 {
-				str := strings.ReplaceAll(strconv.FormatInt(v, 10), a, b)
-				n, _ := strconv.ParseInt(str, 10, 64)
-				return n
+			btns = append(btns, func(v int64) (int64, bool) {
+				return atoi(strings.ReplaceAll(strconv.FormatInt(v, 10), a, b))
 			})
 		case strings.HasPrefix(tok, "*"):
-			a, _ := strconv.ParseInt(tok[1:], 10, 64)
-			btns = append(btns, func(v int64) int64 { return v * a })
-		case strings.HasPrefix(tok, "/"):
-			a, _ := strconv.ParseInt(tok[1:], 10, 64)
-			btns = append(btns, func(v int64) int64 {
-				if a == 0 {
-					return v
+			a, ok := atoi(tok[1:])
+			if !ok {
+				continue
+			}
+			btns = append(btns, func(v int64) (int64, bool) {
+				if a != 0 && v > (1<<62)/a {
+					return 0, false
 				}
-				return v / a
+				return v * a, true
 			})
+		case strings.HasPrefix(tok, "/"):
+			a, ok := atoi(tok[1:])
+			if !ok || a == 0 {
+				continue
+			}
+			btns = append(btns, func(v int64) (int64, bool) { return v / a, true })
 		default:
 			digits := tok
-			btns = append(btns, func(v int64) int64 {
-				str := digits
-				if v != 0 {
-					str = strconv.FormatInt(v, 10) + digits
+			btns = append(btns, func(v int64) (int64, bool) {
+				if v == 0 {
+					return atoi(digits)
 				}
-				n, _ := strconv.ParseInt(str, 10, 64)
-				return n
+				return atoi(strconv.FormatInt(v, 10) + digits)
 			})
 		}
 	}
 	return btns
+}
+
+// reachable returns the sum of distinct numbers reachable.
+// maxSteps < 0 means unlimited; limit > 0 caps the displayed value
+// (a press that would exceed it does nothing).
+func reachable(btns []button, maxSteps int, limit int64) int64 {
+	seen := map[int64]bool{0: true}
+	frontier := []int64{0}
+	for step := 0; len(frontier) > 0 && (maxSteps < 0 || step < maxSteps); step++ {
+		var next []int64
+		for _, v := range frontier {
+			for _, b := range btns {
+				r, ok := b(v)
+				if !ok || (limit > 0 && r > limit) {
+					continue // button does nothing
+				}
+				if !seen[r] {
+					seen[r] = true
+					next = append(next, r)
+				}
+			}
+		}
+		frontier = next
+	}
+	var sum int64
+	for v := range seen {
+		sum += v
+	}
+	return sum
 }
 
 func main() {
@@ -77,24 +112,6 @@ func main() {
 	}
 	btns := parseButtons(string(data))
 
-	seen := map[int64]bool{0: true}
-	frontier := map[int64]bool{0: true}
-	for step := 0; step < 3; step++ {
-		next := map[int64]bool{}
-		for v := range frontier {
-			for _, b := range btns {
-				next[b(v)] = true
-			}
-		}
-		for v := range next {
-			seen[v] = true
-		}
-		frontier = next
-	}
-
-	var sum int64
-	for v := range seen {
-		sum += v
-	}
-	fmt.Println(sum)
+	fmt.Println("Part 1:", reachable(btns, 3, 0))
+	fmt.Println("Part 2:", reachable(btns, -1, 9999))
 }
